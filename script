@@ -70,10 +70,7 @@ local hn
 
 local function doTheThing()
     local r = gr()
-    if not r then
-        lib:Notify({ Title = "Erreur", Content = "GarageEquipItem introuvable.", Duration = 3 })
-        return
-    end
+    if not r then return end
 
     doeq("Spoiler", spl.Value)
     task.wait(0.3)
@@ -104,7 +101,7 @@ local function doTheThing()
         guiop:FireServer(false)
     end
 
-    lib:Notify({ Title = "Jailbreak", Content = "Car équipée.", Duration = 3 })
+    lib:Notify({ Title = "Jailbreak", Content = "Modification applied.", Duration = 3 })
 end
 
 local kb1 = tb:AddKeybind({
