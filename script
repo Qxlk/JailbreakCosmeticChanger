@@ -1,8 +1,6 @@
 loadstring(game:HttpGet("https://scripts.wabisabi.mom/wabi-sabi-ui-lib.lua"))()
 local lib = WabiSabi
-
 local rs = game:GetService("ReplicatedStorage")
-
 local clrz = {
     "Black",
     "HyperShift",
@@ -16,32 +14,44 @@ local clrz = {
     "HyperGreenLvl5",
     "Vantablack",
 }
-
 local txz = {
     "None",
     "Checker", "Drip", "Snowstorm", "GalacticCarbon", "Earthquake",
     "BlackIce", "BluePixel", "Fire", "Manga", "Tiger", "OrangePixel", "Pixel", "Armor",
 }
-
 local splz = {
     "None",
     "Thrusters", "CashSpitter", "SnowShovel", "2Billion", "BicycleRack", "EnduranceWing",
 }
-
 local splclrz = clrz
-
 local rmz = {
     "Blade",
     "Void", "LaserCannon", "RTX", "Spinner",
     "Icicle", "Ionize", "Snowflake", "IronRock", "Radar", "Brickset",
 }
-
 local rmclrz = clrz
-
-local hrnz = { "None", "Cucaracha", "Champion", "Winner" }
+local tsz = { "None", "Blue50", "Red50", "JailbreakArmy", "Japanese", "BlueS3", "RedS3", "3Billion", "Kanagawa", "NASCAR75th" }
+local hrnz = { "None", "Cucaracha", "ChampionsTrumpet", "Winner", "Injan" }
 
 local function gr()
     return rs:FindFirstChild("GarageEquipItem", true)
+end
+
+local function debugScan()
+    local found = {}
+    for _, inst in ipairs(game:GetDescendants()) do
+        if inst.Name:find("Garage") then
+            table.insert(found, inst:GetFullName())
+        end
+    end
+    if #found == 0 then
+        print("[debug] no instance with 'Garage' in its name found")
+    else
+        print("[debug] found " .. #found .. " Garage-related instances:")
+        for _, path in ipairs(found) do
+            print("  " .. path)
+        end
+    end
 end
 
 local function doeq(c, v)
@@ -57,15 +67,14 @@ local w = lib:CreateWindow({
     Size = Vector2.new(480, 420),
     Resize = true,
 })
-
 local tb = w:AddTab({ Title = "Car", Icon = "car" })
-
 local bc
 local tx
 local spl
 local splc
 local rm
 local rmc
+local ts
 local hn
 
 local function doTheThing()
@@ -73,11 +82,9 @@ local function doTheThing()
     if not r then return end
 
     doeq("Spoiler", spl.Value)
-    task.wait(0.3)
-
+    task.wait(0.4)
     local bcv = bc.Value
     local txv = tx.Value
-
     local q = {
         { "BodyColor",       bcv },
         { "Horn",            hn.Value },
@@ -87,20 +94,21 @@ local function doTheThing()
         { "SpoilerColor",    splc.Value },
         { "Rim",             rm.Value },
         { "WheelColor",      rmc.Value },
+        { "TireSticker",     ts.Value },
     }
-
     for i, d in ipairs(q) do
+        if d[1] == "SpoilerColor" then
+            lib:Notify({ Title = "Debug", Content = "Firing SpoilerColor=" .. tostring(d[2]), Duration = 5 })
+        end
         doeq(d[1], d[2])
         if i % 2 == 0 then
             task.wait(0.4)
         end
     end
-
     local guiop = game:FindFirstChild("GarageSetUIOpen", true)
     if guiop then
         guiop:FireServer(false)
     end
-
     lib:Notify({ Title = "Jailbreak", Content = "Modification applied.", Duration = 3 })
 end
 
@@ -113,11 +121,24 @@ local kb1 = tb:AddKeybind({
         doTheThing()
     end,
 })
-
 bc   = tb:AddDropdown({ Id = "body_color",     Title = "Body Color",    Values = clrz,    Default = clrz[1], Searchable = true })
 tx   = tb:AddDropdown({ Id = "texture",        Title = "Texture",       Values = txz,     Default = txz[1], Searchable = true })
 spl  = tb:AddDropdown({ Id = "spoiler",        Title = "Spoiler",       Values = splz,    Default = splz[1] })
 splc = tb:AddDropdown({ Id = "spoiler_color",  Title = "Spoiler Color", Values = splclrz, Default = splclrz[1], Searchable = true })
 rm   = tb:AddDropdown({ Id = "rim",            Title = "Rim",           Values = rmz,     Default = rmz[1], Searchable = true })
 rmc  = tb:AddDropdown({ Id = "rim_color",      Title = "Rim Color",     Values = rmclrz,  Default = rmclrz[1], Searchable = true })
+ts   = tb:AddDropdown({ Id = "tire_sticker",   Title = "Tire Sticker",  Values = tsz,     Default = tsz[1], Searchable = true })
 hn   = tb:AddDropdown({ Id = "horn",           Title = "Horn",          Values = hrnz,    Default = hrnz[1] })
+
+local cf = w:AddTab({ Title = "Config", Icon = "save" })
+w:BuildConfigSection(cf)
+lib:LoadAutoloadConfig()
+
+local st = w:AddTab({ Title = "Settings", Icon = "settings" })
+w:BuildInterfaceSection(st)
+
+local cr = w:AddTab({ Title = "Credits", Icon = "info" })
+cr:AddParagraph({
+    Title = "Credits",
+    Content = "Script by @xban11\nUI by @d.unne",
+})
