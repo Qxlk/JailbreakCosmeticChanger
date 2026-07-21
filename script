@@ -95,7 +95,7 @@ local function doTheThing()
         guiop:FireServer(false)
     end
 
-    lib:Notify({ Title = "Jailbreak", Content = "Modification applied.", Duration = 3 })
+    lib:Notify({ Title = "Success", Content = "Modification applied.", Duration = 3 })
 end
 
 local kb1 = tb:AddKeybind({
