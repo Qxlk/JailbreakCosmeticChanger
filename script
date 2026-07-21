@@ -97,9 +97,6 @@ local function doTheThing()
         { "TireSticker",     ts.Value },
     }
     for i, d in ipairs(q) do
-        if d[1] == "SpoilerColor" then
-            lib:Notify({ Title = "Debug", Content = "Firing SpoilerColor=" .. tostring(d[2]), Duration = 5 })
-        end
         doeq(d[1], d[2])
         if i % 2 == 0 then
             task.wait(0.4)
