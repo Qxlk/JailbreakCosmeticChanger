@@ -31,7 +31,7 @@ local rmz = {
 }
 local rmclrz = clrz
 local tsz = { "None", "Blue50", "Red50", "JailbreakArmy", "Japanese", "BlueS3", "RedS3", "3Billion", "Kanagawa", "NASCAR75th" }
-local hrnz = { "Original", "Cucaracha", "ChampionsTrumpet", "Winner", "Injan" }
+local hrnz = { "Original", "Cucaracha", "ChampionTrumpets", "Winner", "Injan" }
 
 local function gr()
     return rs:FindFirstChild("GarageEquipItem", true)
@@ -51,6 +51,7 @@ local w = lib:CreateWindow({
     Resize = true,
 })
 local tb = w:AddTab({ Title = "Car", Icon = "car" })
+
 local bc
 local tx
 local spl
@@ -65,9 +66,11 @@ local function doTheThing()
     if not r then return end
 
     doeq("Spoiler", spl.Value)
-    task.wait(0.4)
+    task.wait(0.3)
+
     local bcv = bc.Value
     local txv = tx.Value
+
     local q = {
         { "BodyColor",       bcv },
         { "Horn",            hn.Value },
@@ -79,16 +82,19 @@ local function doTheThing()
         { "WheelColor",      rmc.Value },
         { "TireSticker",     ts.Value },
     }
+
     for i, d in ipairs(q) do
         doeq(d[1], d[2])
         if i % 2 == 0 then
             task.wait(0.4)
         end
     end
+
     local guiop = game:FindFirstChild("GarageSetUIOpen", true)
     if guiop then
         guiop:FireServer(false)
     end
+
     lib:Notify({ Title = "Jailbreak", Content = "Modification applied.", Duration = 3 })
 end
 
