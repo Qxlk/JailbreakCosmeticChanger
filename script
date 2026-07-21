@@ -31,27 +31,10 @@ local rmz = {
 }
 local rmclrz = clrz
 local tsz = { "None", "Blue50", "Red50", "JailbreakArmy", "Japanese", "BlueS3", "RedS3", "3Billion", "Kanagawa", "NASCAR75th" }
-local hrnz = { "None", "Cucaracha", "ChampionsTrumpet", "Winner", "Injan" }
+local hrnz = { "Original", "Cucaracha", "ChampionsTrumpet", "Winner", "Injan" }
 
 local function gr()
     return rs:FindFirstChild("GarageEquipItem", true)
-end
-
-local function debugScan()
-    local found = {}
-    for _, inst in ipairs(game:GetDescendants()) do
-        if inst.Name:find("Garage") then
-            table.insert(found, inst:GetFullName())
-        end
-    end
-    if #found == 0 then
-        print("[debug] no instance with 'Garage' in its name found")
-    else
-        print("[debug] found " .. #found .. " Garage-related instances:")
-        for _, path in ipairs(found) do
-            print("  " .. path)
-        end
-    end
 end
 
 local function doeq(c, v)
