@@ -1,120 +1,85 @@
 loadstring(game:HttpGet("https://scripts.wabisabi.mom/wabi-sabi-ui-lib.lua"))()
 local lib = WabiSabi
 local rs = game:GetService("ReplicatedStorage")
-local clrz = {
-    "Black",
-    "HyperShift",
-    "HyperBlueLvl5",
-    "HyperDiamondLvl5",
-    "HyperPinkLvl5",
-    "HyperPurpleLvl5",
-    "HyperOrangeLvl5",
-    "HyperYellowLvl5",
-    "HyperRedLvl5",
-    "HyperGreenLvl5",
-    "Vantablack",
-}
-local txz = {
-    "None",
-    "Checker", "Drip", "Snowstorm", "GalacticCarbon", "Earthquake",
-    "BlackIce", "BluePixel", "Fire", "Manga", "Tiger", "OrangePixel", "Pixel", "Armor",
-}
-local splz = {
-    "None",
-    "Thrusters", "CashSpitter", "SnowShovel", "2Billion", "BicycleRack", "EnduranceWing",
-}
-local splclrz = clrz
-local rmz = {
-    "Blade",
-    "Void", "LaserCannon", "RTX", "Spinner",
-    "Icicle", "Ionize", "Snowflake", "IronRock", "Radar", "Brickset",
-}
-local rmclrz = clrz
-local tsz = { "None", "Blue50", "Red50", "JailbreakArmy", "Japanese", "BlueS3", "RedS3", "3Billion", "Kanagawa", "NASCAR75th" }
-local hrnz = { "Original", "Cucaracha", "ChampionTrumpets", "Winner", "Injan" }
+
+local clrz = {"Black","HyperShift","HyperBlueLvl5","HyperDiamondLvl5","HyperPinkLvl5","HyperPurpleLvl5","HyperOrangeLvl5","HyperYellowLvl5","HyperRedLvl5","HyperGreenLvl5","Vantablack"}
+local txz = {"None","Checker","Drip","Snowstorm","GalacticCarbon","Earthquake","BlackIce","BluePixel","Fire","Manga","Tiger","OrangePixel","Pixel","Armor"}
+local splz = {"None","Thrusters","CashSpitter","SnowShovel","2Billion","BicycleRack","EnduranceWing"}
+local rmz = {"Blade","Void","LaserCannon","RTX","Spinner","Icicle","Ionize","Snowflake","IronRock","Radar","Brickset"}
+local tsz = {"None","Blue50","Red50","JailbreakArmy","Japanese","BlueS3","RedS3","3Billion","Kanagawa","NASCAR75th"}
+local tiresz = {"Classic","ClassicThick","ClassicSport","Monster","Treaded","TreadedSport","TreadedThick","MagmaticGlow","Offroad","DirtyTrail","Brickset","RadialRed","RadialYellow","Safari","Studded","Cheeseburger","Circuit","Snowchain","Spiked","Donut","America","Glacier","ROK","R2008","Voltline"}
+local hrnz = {"Original","Cucaracha","ChampionTrumpets","Winner","Injan"}
 
 local function gr()
     return rs:FindFirstChild("GarageEquipItem", true)
 end
 
-local function doeq(c, v)
-    if v == nil then return end
-    local r = gr()
-    if not r then return end
-    r:FireServer(c, v)
-end
-
 local w = lib:CreateWindow({
-    Title = "Jailbreak",
+    Title    = "Jailbreak",
     SubTitle = "Car Customizer",
-    Size = Vector2.new(480, 420),
-    Resize = true,
+    Size     = Vector2.new(480, 420),
+    Resize   = true,
 })
 local tb = w:AddTab({ Title = "Car", Icon = "car" })
 
-local bc
-local tx
-local spl
-local splc
-local rm
-local rmc
-local ts
-local hn
+local bc, tx, spl, splc, rm, rmc, ts, tmesh, hn
 
 local function doTheThing()
     local r = gr()
-    if not r then return end
+    if not r then
+        lib:Notify({ Title = "Error", Content = "Remote not found", Duration = 3 })
+        return
+    end
 
-    doeq("Spoiler", spl.Value)
-    task.wait(0.3)
+    local guiop = game:FindFirstChild("GarageSetUIOpen", true)
+    if guiop then guiop:FireServer(true) end
+    task.wait(0.5)
 
     local bcv = bc.Value
     local txv = tx.Value
 
     local q = {
-        { "BodyColor",       bcv },
-        { "Horn",            hn.Value },
-        { "SecondBodyColor", bcv },
-        { "Texture",         txv },
-        { "SecondTexture",   txv },
-        { "SpoilerColor",    splc.Value },
-        { "Rim",             rm.Value },
-        { "WheelColor",      rmc.Value },
-        { "TireSticker",     ts.Value },
+        { "Spoiler",         spl.Value   },
+        { "BodyColor",       bcv         },
+        { "SecondBodyColor", bcv         },
+        { "Texture",         txv         },
+        { "SecondTexture",   txv         },
+        { "SpoilerColor",    splc.Value  },
+        { "TireMesh",        tmesh.Value },
+        { "Rim",             rm.Value    },
+        { "WheelColor",      rmc.Value   },
+        { "TireSticker",     ts.Value    },
+        { "Horn",            hn.Value    },
     }
 
-    for i, d in ipairs(q) do
-        doeq(d[1], d[2])
-        if i % 2 == 0 then
-            task.wait(0.4)
+    for _, d in ipairs(q) do
+        if d[2] ~= nil then
+            r:FireServer(d[1], d[2])
+            task.wait(0.3)
         end
     end
 
-    local guiop = game:FindFirstChild("GarageSetUIOpen", true)
-    if guiop then
-        guiop:FireServer(false)
-    end
-
+    if guiop then guiop:FireServer(false) end
     lib:Notify({ Title = "Success", Content = "Modification applied.", Duration = 3 })
 end
 
-local kb1 = tb:AddKeybind({
-    Id = "equip_keybind",
-    Title = "Equip Keybind",
-    Default = "T",
-    Mode = "Toggle",
-    Callback = function(s)
-        doTheThing()
-    end,
+tb:AddKeybind({
+    Id       = "equip_keybind",
+    Title    = "Equip Keybind",
+    Default  = "T",
+    Mode     = "Toggle",
+    Callback = function() doTheThing() end,
 })
-bc   = tb:AddDropdown({ Id = "body_color",     Title = "Body Color",    Values = clrz,    Default = clrz[1], Searchable = true })
-tx   = tb:AddDropdown({ Id = "texture",        Title = "Texture",       Values = txz,     Default = txz[1], Searchable = true })
-spl  = tb:AddDropdown({ Id = "spoiler",        Title = "Spoiler",       Values = splz,    Default = splz[1] })
-splc = tb:AddDropdown({ Id = "spoiler_color",  Title = "Spoiler Color", Values = splclrz, Default = splclrz[1], Searchable = true })
-rm   = tb:AddDropdown({ Id = "rim",            Title = "Rim",           Values = rmz,     Default = rmz[1], Searchable = true })
-rmc  = tb:AddDropdown({ Id = "rim_color",      Title = "Rim Color",     Values = rmclrz,  Default = rmclrz[1], Searchable = true })
-ts   = tb:AddDropdown({ Id = "tire_sticker",   Title = "Tire Sticker",  Values = tsz,     Default = tsz[1], Searchable = true })
-hn   = tb:AddDropdown({ Id = "horn",           Title = "Horn",          Values = hrnz,    Default = hrnz[1] })
+
+bc    = tb:AddDropdown({ Id = "body_color",    Title = "Body Color",    Values = clrz,   Default = clrz[1],   Searchable = true })
+tx    = tb:AddDropdown({ Id = "texture",        Title = "Texture",       Values = txz,    Default = txz[1],    Searchable = true })
+spl   = tb:AddDropdown({ Id = "spoiler",        Title = "Spoiler",       Values = splz,   Default = splz[1] })
+splc  = tb:AddDropdown({ Id = "spoiler_color",  Title = "Spoiler Color", Values = clrz,   Default = clrz[1],   Searchable = true })
+rm    = tb:AddDropdown({ Id = "rim",            Title = "Rim",           Values = rmz,    Default = rmz[1],    Searchable = true })
+rmc   = tb:AddDropdown({ Id = "rim_color",      Title = "Rim Color",     Values = clrz,   Default = clrz[1],   Searchable = true })
+ts    = tb:AddDropdown({ Id = "tire_sticker",   Title = "Tire Sticker",  Values = tsz,    Default = tsz[1],    Searchable = true })
+tmesh = tb:AddDropdown({ Id = "tire_style",     Title = "Tire Style",    Values = tiresz, Default = tiresz[1], Searchable = true })
+hn    = tb:AddDropdown({ Id = "horn",           Title = "Horn",          Values = hrnz,   Default = hrnz[1] })
 
 local cf = w:AddTab({ Title = "Config", Icon = "save" })
 w:BuildConfigSection(cf)
@@ -124,7 +89,4 @@ local st = w:AddTab({ Title = "Settings", Icon = "settings" })
 w:BuildInterfaceSection(st)
 
 local cr = w:AddTab({ Title = "Credits", Icon = "info" })
-cr:AddParagraph({
-    Title = "Credits",
-    Content = "Script by @xban11\nUI by @d.unne",
-})
+cr:AddParagraph({ Title = "Credits", Content = "Script by @xban11\nUI by @d.unne" })
